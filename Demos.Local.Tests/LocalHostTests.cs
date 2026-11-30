@@ -69,7 +69,7 @@ public class LocalHostTests : IDisposable
         var handedIn = await Post("HandInItem", Clerk, """{"Category":"Umbrella","Description":"Black","Station":"Crewe"}""");
         var id = handedIn["Item"]!["Id"]!.GetValue<string>();
 
-        // The event reaches the worker through the outbox, a moment after the commit.
+        // The queued link reaches the worker through the outbox, a moment after the commit.
         JsonNode? match = null;
         for (var attempt = 0; attempt < 50 && match is null; attempt++)
         {

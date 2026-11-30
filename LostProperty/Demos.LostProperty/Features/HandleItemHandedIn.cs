@@ -28,7 +28,7 @@ public class HandleItemHandedIn(IFoundItems items, ILostReports reports, IChange
         }
 
         // Fails only if another item was matched to one of the reports meanwhile. Nothing is written then,
-        // and the invocation fails, so the event is delivered again.
+        // and the invocation fails, so the link is delivered again.
         if (!await changes.Commit(cancellationToken))
             throw new InvalidOperationException($"the reports changed while {item.Id} was being matched");
 

@@ -11,8 +11,8 @@ public interface ITestFacilities
 
     void Register(IServiceCollection services);
 
-    // The events committed so far, taken out of the outbox.
-    Task<IReadOnlyList<OutboxRecord>> TakeEvents();
+    // The links committed to the work queue so far, taken out of the outbox.
+    Task<IReadOnlyList<OutboxRecord>> TakeQueued();
 
     Task<IReadOnlyList<string>> Sandboxes();
 }

@@ -5,6 +5,6 @@ public record DynamoSettings(string TableName)
 {
     public TimeSpan SandboxLifetime { get; init; } = TimeSpan.FromDays(7);
 
-    // How long an event waits in the outbox for the stream, which delivers it within a day at worst.
+    // How long a link waits in the outbox for the stream, which delivers it within a day at worst.
     public TimeSpan OutboxLifetime { get; init; } = TimeSpan.FromDays(1);
 }

@@ -20,7 +20,7 @@ public class Fakes(Action<IServiceCollection> demoFacilities) : ITestFacilities
         demoFacilities(services);
     }
 
-    public Task<IReadOnlyList<OutboxRecord>> TakeEvents() => Task.FromResult(Outbox.Take());
+    public Task<IReadOnlyList<OutboxRecord>> TakeQueued() => Task.FromResult(Outbox.Take());
 
     public Task<IReadOnlyList<string>> Sandboxes() => Task.FromResult(Store.Sandboxes);
 }

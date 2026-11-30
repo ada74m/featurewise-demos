@@ -22,8 +22,11 @@ public class ScheduledWorker
     {
         _sandboxes = sandboxes;
         _features = registerFeatures(new Features(service));
-        _features.RegisterDependencies(registerDependencies).Build();
         _json = _features.ConfigureJson(new JsonSerializerOptions());
+        _features
+            .RegisterDependencies(services => services.AddSingleton(_json))
+            .RegisterDependencies(registerDependencies)
+            .Build();
     }
 
     // Reads the input itself, as a stream, because Lambda's serializer can't be given options that know

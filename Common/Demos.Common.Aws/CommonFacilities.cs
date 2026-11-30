@@ -4,7 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Demos.Aws;
 
 // What every demo's facilities on AWS stand on: the client, the table, the clock, and each invocation's
-// unit of work, events, demo data and sandboxed tables.
+// unit of work, work queue, demo data and sandboxed tables.
 public static class CommonFacilities
 {
     public static void Add(IServiceCollection services, IAmazonDynamoDB dynamo, DynamoSettings settings, TimeProvider clock)
@@ -18,7 +18,7 @@ public static class CommonFacilities
         services.AddScoped<DynamoChanges>();
         services.AddScoped<IChanges>(provider => provider.GetRequiredService<DynamoChanges>());
         services.AddScoped<DynamoTables>();
-        services.AddScoped<IEvents, DynamoEvents>();
+        services.AddScoped<IWorkQueue, DynamoWorkQueue>();
         services.AddScoped<IDemoData, DynamoDemoData>();
     }
 }

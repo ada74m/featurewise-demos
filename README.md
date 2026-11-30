@@ -17,7 +17,7 @@ The service `lost-property`, in `LostProperty/`. A railway station's lost proper
 | `HandInItem` | Command | A clerk logs a found item. Returns `HandedIn`, or `NeedsDetails` with the link back to complete |
 | `ReportLostItem` | Command | A traveller describes what they lost. Returns `Reported`; `MayAlreadyHaveIt`, with a link to claim the item, if the office already has something like it; or `NeedsDetails` with the link back to complete |
 | `ClaimItem` | Command | `Claimed`, `AlreadyClaimed`, `DoesntMatchReport` (with the link back to try another reference, and one to the traveller's reports) or `NotFound` |
-| `HandleItemHandedIn` | Worker, on the event `ItemHandedIn` | Notes the item on every report still looking for the same kind of thing |
+| `HandleItemHandedIn` | Worker, on the internal queue | Notes the item on every report still looking for the same kind of thing |
 | `HandleCharityCollectionDue` | Worker, on a schedule | Gives away everything unclaimed for three months |
 
 The personas are a traveller, who has already reported losing an umbrella, and a clerk. Hand in an umbrella as the clerk, switch to the traveller, and `YourLostReports` shows it, with a link to claim it. Matching works in either order: a report of something already handed in is matched as it's made. Both `HandleItemHandedIn` and `ReportLostItem` apply the rule in `Matches`, under which a report is still looking until its traveller claims its match, so a report whose match went to someone else or to charity is matched again.
@@ -41,16 +41,16 @@ The personas are a theatregoer, who already has tickets for Thursday, and box of
 
 As the `sample` service is (see its `PRINCIPLES.md`), with three additions:
 
-- **A service per demo, sharing their plumbing.** Each demo's folder holds a service with the sample's shape: its core (`Features`, `Models`, `Facilities`, `Events`), its facilities on AWS and in memory, its functions, its module for the shell, its tests, its Terraform and its `demo.json`. What every demo shares is in `Common/`, so a demo's own code is its domain and its registrations.
-- **Events, through an outbox.** `IEvents.Raise` stages the event in the invocation's `IChanges`, so it's committed with the feature's other writes or not at all. On AWS, the outbox is rows in the service's table, and its stream delivers them to the service's queue worker, which turns each event into its worker's link.
-- **Sandboxes.** Each visitor works in a sandbox of their own, named by a `sandbox` claim in their token, which every persona they sign in as shares. Only the facilities read it (`SandboxedTables` locally, `DynamoTables` on AWS), so the features know nothing of it. Each demo seeds a sandbox the first time it's used, and on AWS a sandbox's data expires a week later. A scheduled job runs once in every sandbox in use, and an event is handled in the sandbox it was raised in.
+- **A service per demo, sharing their plumbing.** Each demo's folder holds a service with the sample's shape: its core (`Features`, `Models`, `Facilities`), its facilities on AWS and in memory, its functions, its module for the shell, its tests, its Terraform and its `demo.json`. What every demo shares is in `Common/`, so a demo's own code is its domain and its registrations.
+- **Work put off, through an outbox.** A feature that leaves work for a worker enqueues a link to it: `IWorkQueue.Enqueue` stages the link in the invocation's `IChanges`, so it's committed with the feature's other writes or not at all. On AWS, the outbox is rows in the service's table, and its stream delivers them to the service's queue worker, which invokes each link. The feature says so with `[EmitsLinksTo]`, for whatever draws the service.
+- **Sandboxes.** Each visitor works in a sandbox of their own, named by a `sandbox` claim in their token, which every persona they sign in as shares. Only the facilities read it (`SandboxedTables` locally, `DynamoTables` on AWS), so the features know nothing of it. Each demo seeds a sandbox the first time it's used, and on AWS a sandbox's data expires a week later. A scheduled job runs once in every sandbox in use, and a queued link is invoked in the sandbox it was queued in.
 
 | Project | What it is |
 |---|---|
-| `Common/Demos.Common` | What every demo's core stands on: `IChanges`, `IEvents`, `IDemoData`, `Details`, `Sandboxes`. |
+| `Common/Demos.Common` | What every demo's core stands on: `IChanges`, `IWorkQueue`, `IDemoData`, `Details`, `Sandboxes`. |
 | `Common/Demos.Common.Aws` | The plumbing on DynamoDB: one table, keyed by sandbox and `<table>#<key>`, each record a map in `Body` so conditions can test its fields; the unit of work (`DynamoChanges`, one `TransactWriteItems` per commit); the outbox; the live sandboxes. |
 | `Common/Demos.Common.Local` | The same plumbing in memory, with what the local host needs to run the functions. |
-| `Common/Demos.Common.Functions` | The handlers every demo's functions share: the UI backend (`POST /{feature}`, and `GET /{feature}?link=` for queries), the scheduled worker (a job in every sandbox in use) and the queue worker (the workers events trigger, from DynamoDB's stream). |
+| `Common/Demos.Common.Functions` | The handlers every demo's functions share: the UI backend (`POST /{feature}`, and `GET /{feature}?link=` for queries), the scheduled worker (a job in every sandbox in use) and the queue worker (the links features queue for workers, from DynamoDB's stream). |
 | `Common/Demos.Common.Testing` | What every demo's tests stand on: facilities in memory and over DynamoDB Local, with the demo's own. |
 | `LostProperty/` | The service `lost-property`: `Demos.LostProperty` (the core), `.Aws` and `.Local` (its facilities), `.Functions` (the UI backend, the queue worker and the scheduled worker, one zip with a handler each), `.Ui` (its module), `.Tests`, `Infrastructure/` and `demo.json`. |
 | `BoxOffice/` | The service `box-office`, in the same shape, with only a UI backend, since it has no workers. |
@@ -72,7 +72,7 @@ dotnet run --project Demos.Local
 
 To run the DynamoDB tests too, start DynamoDB Local (`docker run -d -p 8000:8000 amazon/dynamodb-local`) and set `DYNAMODB_LOCAL=http://localhost:8000` before `dotnet test`; without it they're skipped.
 
-Then open the URL it prints, sign in from the pill as any persona, and follow the links. The lost property office is at `/lost-property/unclaimed-items`, and the box office at `/box-office/performances`. Locally, events reach their workers as soon as they're committed, and the charity collects every minute.
+Then open the URL it prints, sign in from the pill as any persona, and follow the links. The lost property office is at `/lost-property/unclaimed-items`, and the box office at `/box-office/performances`. Locally, queued links reach their workers as soon as they're committed, and the charity collects every minute.
 
 ## Licence
 

@@ -71,15 +71,15 @@ public abstract class LostPropertyTests : IAsyncDisposable
     }
 
     [SkippableFact]
-    public async Task AHandedInItemWaitsToBeClaimedAndRaisesItemHandedIn()
+    public async Task AHandedInItemWaitsToBeClaimedAndQueuesTheSearchForItsOwner()
     {
         var result = await HandInUmbrella();
 
         var unclaimed = await _features.Invoke(new UnclaimedItems.Args(), Callers.Traveller);
         Assert.Contains(unclaimed.Items, entry => entry.Item.Id == result.Item.Id);
-        var record = Assert.Single(await _fakes.TakeEvents());
-        Assert.Equal(nameof(ItemHandedIn), record.Event);
-        Assert.Contains(result.Item.Id, record.Body);
+        var record = Assert.Single(await _fakes.TakeQueued());
+        Assert.Contains($"\"$worker\":\"{Service.Id}/{nameof(HandleItemHandedIn)}\"", record.Link);
+        Assert.Contains(result.Item.Id, record.Link);
     }
 
     [SkippableFact]

@@ -7,7 +7,7 @@ using Featurewise;
 
 namespace Demos.LostProperty.Tests;
 
-// The queue worker, given the outbox's events as DynamoDB's stream delivers them.
+// The queue worker, given the outbox's links as DynamoDB's stream delivers them.
 public class QueueWorkerTests : IAsyncDisposable
 {
     private readonly Fakes _fakes = new(Local.Registrations.AddFacilities);
@@ -23,7 +23,7 @@ public class QueueWorkerTests : IAsyncDisposable
     public ValueTask DisposeAsync() => _features.DisposeAsync();
 
     [Fact]
-    public async Task AnEventInvokesItsWorkerInTheSandboxItWasRaisedIn()
+    public async Task AQueuedLinkIsInvokedInTheSandboxItWasQueuedIn()
     {
         var handedIn = (HandInItem.Result.HandedIn)await _features.Invoke(
             new HandInItem.Args("Umbrella", "Black", "Crewe"), Callers.Clerk.In("a"));
@@ -38,7 +38,7 @@ public class QueueWorkerTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task AnEventsWorkerIsLinkedToTheInvocationThatRaisedIt()
+    public async Task AQueuedWorkerIsLinkedToTheInvocationThatQueuedIt()
     {
         var finished = new List<Activity>();
         using var listener = new ActivityListener
@@ -50,12 +50,11 @@ public class QueueWorkerTests : IAsyncDisposable
         ActivitySource.AddActivityListener(listener);
 
         await _features.Invoke(new HandInItem.Args("Umbrella", "Black", "Crewe"), Callers.Clerk.In("caused"));
-        var records = _fakes.Outbox.Take();
-        await _worker.Handle(OutboxRecord.ToStreamEvent(records), Context());
+        await _worker.Handle(OutboxRecord.ToStreamEvent(_fakes.Outbox.Take()), Context());
 
         Activity[] seen;
         lock (finished) seen = finished.ToArray();
-        var handIn = seen.Single(activity => activity.Id == Assert.Single(records).CausedBy);
+        var handIn = seen.Single(activity => activity.OperationName == nameof(HandInItem));
         var worker = seen.Single(activity => activity.OperationName == nameof(HandleItemHandedIn)
             && activity.Links.Any(link => link.Context.TraceId == handIn.TraceId));
         Assert.Equal(nameof(HandInItem), handIn.OperationName);
@@ -63,13 +62,13 @@ public class QueueWorkerTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task TheFirstEventThatFailsIsReportedForDeliveringAgain()
+    public async Task TheFirstLinkThatFailsIsReportedForDeliveringAgain()
     {
         var records = new[]
         {
-            new OutboxRecord("1", "local", nameof(ItemHandedIn), """{"ItemId":"F-000001"}"""),
-            new OutboxRecord("2", "local", "SomethingElse", "{}"),
-            new OutboxRecord("3", "local", nameof(ItemHandedIn), """{"ItemId":"F-000002"}""")
+            new OutboxRecord("1", "local", """{"$worker":"lost-property/HandleItemHandedIn","ItemId":"F-000001"}"""),
+            new OutboxRecord("2", "local", """{"$worker":"lost-property/HandleSomethingElse"}"""),
+            new OutboxRecord("3", "local", """{"$worker":"lost-property/HandleItemHandedIn","ItemId":"F-000002"}""")
         };
 
         var response = await _worker.Handle(OutboxRecord.ToStreamEvent(records), Context());

@@ -5,9 +5,10 @@ namespace Demos.LostProperty;
 
 // A clerk logs something found at a station. A link with any detail null, as UnclaimedItems offers, asks
 // for them: invoking it returns NeedsDetails, with the link back, as filled in so far, to complete and
-// follow again. Handing an item in raises ItemHandedIn, so that HandleItemHandedIn can look for travellers
-// who reported losing it.
-public class HandInItem(IFoundItems items, IEvents events, IChanges changes, TimeProvider clock)
+// follow again. Handing an item in queues a link to HandleItemHandedIn, which looks for travellers who
+// reported losing it.
+[EmitsLinksTo<HandleItemHandedIn>(Channel.Queue, "Internal")]
+public class HandInItem(IFoundItems items, IWorkQueue work, IChanges changes, TimeProvider clock)
     : Command<HandInItem.Args, HandInItem.Result>
 {
     public record Args(string? Category, string? Description, string? Station) : Link<HandInItem, Result>;
@@ -49,7 +50,7 @@ public class HandInItem(IFoundItems items, IEvents events, IChanges changes, Tim
             References.NewItemId(), args.Category!.Trim(), args.Description!.Trim(), args.Station!.Trim(),
             clock.GetUtcNow(), ItemStatus.Unclaimed);
         items.Add(item);
-        events.Raise(new ItemHandedIn(item.Id));
+        work.Enqueue(new HandleItemHandedIn.Args(item.Id));
 
         if (!await changes.Commit(cancellationToken))
             throw new InvalidOperationException($"an item already has the id {item.Id}");

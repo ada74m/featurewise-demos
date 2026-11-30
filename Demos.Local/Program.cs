@@ -23,7 +23,7 @@ using LostProperty = Demos.LostProperty;
 //   GET  /modules/<service>/...          each service's module, from its dist folder
 //   GET  anything else                   the shell, from a sibling checkout of featurewise-ui, ../ui/dist
 //
-// Events committed to the outbox go to the queue worker as soon as they arrive, as DynamoDB's stream
+// Links committed to the outbox go to the queue worker as soon as they arrive, as DynamoDB's stream
 // would deliver them, and the charity collects every minute rather than every day, so its effect shows.
 // Callers sign in with a bearer token that isn't checked; see UnsignedJwt. Without a sandbox claim, as the
 // shell's dev users have none, everyone shares the sandbox "local".
@@ -102,14 +102,14 @@ app.MapFallback(async (HttpContext http) =>
 });
 
 var stopping = app.Lifetime.ApplicationStopping;
-_ = Task.Run(() => RelayEvents(stopping));
+_ = Task.Run(() => RelayQueued(stopping));
 _ = Task.Run(() => CollectForCharity(stopping));
 
 app.Run();
 
 // As DynamoDB's stream delivers the outbox's new records to the queue worker. Whatever the worker reports
 // as failed is delivered again a second later.
-async Task RelayEvents(CancellationToken cancellationToken)
+async Task RelayQueued(CancellationToken cancellationToken)
 {
     while (!cancellationToken.IsCancellationRequested)
     {

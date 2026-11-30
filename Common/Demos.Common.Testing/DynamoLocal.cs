@@ -37,7 +37,7 @@ public sealed class DynamoLocal : ITestFacilities, IAsyncDisposable
         _demoFacilities(services);
     }
 
-    public async Task<IReadOnlyList<OutboxRecord>> TakeEvents()
+    public async Task<IReadOnlyList<OutboxRecord>> TakeQueued()
     {
         var page = await _dynamo.ScanAsync(new ScanRequest
         {
@@ -50,8 +50,7 @@ public sealed class DynamoLocal : ITestFacilities, IAsyncDisposable
         var records = new List<OutboxRecord>();
         foreach (var row in page.Items ?? [])
         {
-            records.Add(new OutboxRecord(row["Key"].S, row["Sandbox"].S, row["Event"].S, row["Body"].S,
-                row.TryGetValue("CausedBy", out var cause) ? cause.S : null));
+            records.Add(new OutboxRecord(row["Key"].S, row["Sandbox"].S, row["Link"].S));
             await _dynamo.DeleteItemAsync(_settings.TableName, new() { ["Sandbox"] = row["Sandbox"], ["Key"] = row["Key"] });
         }
         return records;

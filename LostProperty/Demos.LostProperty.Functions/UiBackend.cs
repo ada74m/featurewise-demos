@@ -8,7 +8,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Demos.LostProperty.Functions;
 
-// The office's UI backend: the features a visitor can invoke, each with its rule.
+// The office's UI backend: the features a visitor can invoke, each with its rule, and the worker that
+// HandInItem queues links to.
 public class UiBackend
 {
     private readonly Demos.Functions.UiBackend _backend;
@@ -27,7 +28,8 @@ public class UiBackend
             .RegisterFeature<HandInItem, HandInItem.Rule>()
             .RegisterFeature<ReportLostItem, AnySignedInCaller<ReportLostItem.Args>>()
             .RegisterFeature<ClaimItem, AnySignedInCaller<ClaimItem.Args>>()
-            .RegisterFeature<ResetDemo, AnySignedInCaller<ResetDemo.Args>>(),
+            .RegisterFeature<ResetDemo, AnySignedInCaller<ResetDemo.Args>>()
+            .RegisterLinksTo<HandleItemHandedIn>(),
             registerDependencies);
     }
 

@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 
 namespace Demos.Local;
 
-// The events committed but not yet delivered, in place of DynamoDB's outbox and its stream. The local host
+// The links committed but not yet delivered, in place of DynamoDB's outbox and its stream. The local host
 // relays them to the queue worker as they arrive; the tests relay them when they choose.
 public class InMemoryOutbox
 {

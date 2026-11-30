@@ -1,4 +1,4 @@
-# The queue worker: one function, which the demos table's stream invokes with each event committed to the
+# The queue worker: one function, which the demos table's stream invokes with each link committed to the
 # outbox. Only inserted outbox rows reach it; the stream's other changes are filtered out before Lambda
 # is invoked.
 
@@ -25,7 +25,7 @@ data "aws_iam_policy_document" "function" {
   }
 }
 
-# The function reports the first event that fails, and the stream delivers it and those after it again,
+# The function reports the first link that fails, and the stream delivers it and those after it again,
 # up to five times, before moving on.
 resource "aws_lambda_event_source_mapping" "outbox" {
   event_source_arn                   = var.stream_arn
