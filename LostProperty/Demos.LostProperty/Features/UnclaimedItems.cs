@@ -3,6 +3,7 @@ using Featurewise;
 namespace Demos.LostProperty;
 
 // Everything waiting at the office to be claimed, oldest first, with what a caller may do from here.
+[Landing("Clerk")]
 public class UnclaimedItems(IFoundItems items, LinkPermissions permissions)
     : Query<UnclaimedItems.Args, UnclaimedItems.Result>
 {

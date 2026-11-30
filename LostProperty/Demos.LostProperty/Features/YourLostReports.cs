@@ -4,6 +4,7 @@ namespace Demos.LostProperty;
 
 // The caller's reports of things they lost, newest first. When a handed-in item may be the one a report
 // describes, the report shows it, with a link to claim it while it's still unclaimed.
+[Landing("Traveller")]
 public class YourLostReports(ILostReports reports, IFoundItems items, Invocation invocation)
     : Query<YourLostReports.Args, YourLostReports.Result>
 {
