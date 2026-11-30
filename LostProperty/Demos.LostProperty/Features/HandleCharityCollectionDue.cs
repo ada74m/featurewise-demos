@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 namespace Demos.LostProperty;
 
 // The charity collects, on a schedule, everything that has waited unclaimed for three months.
+[TriggeredBy(Trigger.Schedule, "Daily")]
 public class HandleCharityCollectionDue(IFoundItems items, IChanges changes, TimeProvider clock, ILogger<HandleCharityCollectionDue> logger)
     : Worker<HandleCharityCollectionDue.Args>
 {
