@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Demos.LostProperty.Local\Demos.LostProperty.Local.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- Featurewise.Hosting, as a package, or from a local checkout when FeaturewiseSource is set; see Directory.Build.props. -->
+        <PackageReference Include="Featurewise.Hosting" Version="$(FeaturewiseVersion)" Condition="'$(FeaturewiseSource)' == ''" />
+        <ProjectReference Include="$(FeaturewiseDirectory)Featurewise.Hosting/Featurewise.Hosting.csproj" Condition="'$(FeaturewiseSource)' != ''" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- The demo's own description, for its personas. -->
+        <Content Include="..\demo.json" Link="demo.json" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
+</Project>

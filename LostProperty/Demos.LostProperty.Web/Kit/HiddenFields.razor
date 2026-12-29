@@ -1,0 +1,9 @@
+@* A link's arguments, carried by a form. One that's null is left out, as it is from the link's JSON. *@
+@foreach (var (name, value) in Arguments.Where(argument => argument.Value is not null))
+{
+    <input type="hidden" name="@name" value="@value" />
+}
+
+@code {
+    [Parameter, EditorRequired] public required IEnumerable<KeyValuePair<string, string?>> Arguments { get; set; }
+}

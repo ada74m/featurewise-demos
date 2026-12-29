@@ -1,0 +1,13 @@
+@* The traveller follows a link with nothing filled in, and the feature asks for what's missing. *@
+@inherits Template<ReportLostItem.Result.NeedsDetails>
+<h1>Report something lost</h1>
+<p class="lede">Tell us what you lost. If it's handed in, it'll appear on your reports.</p>
+<DetailsForm Link="@Result.LinkToReport" Missing="@Result.Missing" Submit="Report it" Fields="@Fields" />
+
+@code {
+    private static readonly Field[] Fields =
+    [
+        new(nameof(ReportLostItem.Args.Category), "What kind of thing, such as Umbrella"),
+        new(nameof(ReportLostItem.Args.Description), "Description")
+    ];
+}

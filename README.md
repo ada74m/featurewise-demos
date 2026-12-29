@@ -22,6 +22,19 @@ The service `lost-property`, in `LostProperty/`. A railway station's lost proper
 
 The personas are a traveller, who has already reported losing an umbrella, and a clerk. Hand in an umbrella as the clerk, switch to the traveller, and `YourLostReports` shows it, with a link to claim it. Matching works in either order: a report of something already handed in is matched as it's made. Both `HandleItemHandedIn` and `ReportLostItem` apply the rule in `Matches`, under which a report is still looking until its traveller claims its match, so a report whose match went to someone else or to charity is matched again.
 
+### The office as a website of HTML
+
+`Demos.LostProperty.Web` is a trial of another way to show the office, beside its module for the shell: an ordinary ASP.NET Core website that makes its pages of HTML on the server, over the same features. It runs only locally, with its data in memory and its personas a cookie, and nothing deploys it.
+
+```
+dotnet run --project LostProperty/Demos.LostProperty.Web
+```
+
+- **A query is a `GET` and a command is a `POST`.** `Program.cs` gives every feature its address, and `FeatureEndpoints` handles them all: it reads the link's arguments from the address or the form, invokes the link, and answers with a page.
+- **A link to a query is an anchor, and a link to a command is a form.** `Anchor`, `Button` and `DetailsForm`, in `Kit/`, make them from the link itself. A link that isn't there makes nothing.
+- **A template per result case.** Each file in `Templates/` is a Razor component that inherits `Template` of the case it shows. A case that only leads on, such as `HandedIn`, has a line in `WayOn` instead: a message, and the link to go on to. A result with neither is shown by `Generic`, as `ItemsFoundAt` and `DonatedToCharity` are.
+- **htmx makes it feel like the shell.** `hx-boost`, on the page's body, swaps pages in without reloading. It's the only htmx in the pages, there's no other JavaScript, and everything works without it. htmx is `wwwroot/htmx.min.js`, version 2.0.11, as npm has it.
+
 ## The theatre box office (hypermedia idioms)
 
 The service `box-office`, in `BoxOffice/`. A small theatre's box office, selling seats for the four performances of *The Pirates of Penge*. It shows links offered only when they'd work, by the state of things and by who's asking, links that bring the next step to you, and result cases that turn an obstacle into a way forward.
@@ -52,7 +65,7 @@ As the `sample` service is (see its `PRINCIPLES.md`), with three additions:
 | `Common/Demos.Common.Local` | The same plumbing in memory, with what the local host needs to run the functions. |
 | `Common/Demos.Common.Functions` | The handlers every demo's functions share: the UI backend (`POST /{feature}`, and `GET /{feature}?link=` for queries), the scheduled worker (a job in every sandbox in use) and the queue worker (the links features queue for workers, from DynamoDB's stream). |
 | `Common/Demos.Common.Testing` | What every demo's tests stand on: facilities in memory and over DynamoDB Local, with the demo's own. |
-| `LostProperty/` | The service `lost-property`: `Demos.LostProperty` (the core), `.Aws` and `.Local` (its facilities), `.Functions` (the UI backend, the queue worker and the scheduled worker, one zip with a handler each), `.Ui` (its module), `.Tests`, `Infrastructure/` and `demo.json`. |
+| `LostProperty/` | The service `lost-property`: `Demos.LostProperty` (the core), `.Aws` and `.Local` (its facilities), `.Functions` (the UI backend, the queue worker and the scheduled worker, one zip with a handler each), `.Ui` (its module), `.Web` (the trial website, with `.Web.Tests`), `.Tests`, `Infrastructure/` and `demo.json`. |
 | `BoxOffice/` | The service `box-office`, in the same shape, with only a UI backend, since it has no workers. |
 | `SignIn/` | The demo sign-in: an identity provider, not a featurewise service, where a visitor becomes any persona the environment passes it, without a password. Tokens carry the visitor's sandbox. See `SignIn/README.md`. |
 | `Demos.Local` | Every demo in one process, each over facilities in memory of its own, with the shell. |

@@ -10,6 +10,8 @@
   <Project Path="LostProperty/Demos.LostProperty.Functions/Demos.LostProperty.Functions.csproj" />
   <Project Path="LostProperty/Demos.LostProperty.Local/Demos.LostProperty.Local.csproj" />
   <Project Path="LostProperty/Demos.LostProperty.Tests/Demos.LostProperty.Tests.csproj" />
+  <Project Path="LostProperty/Demos.LostProperty.Web/Demos.LostProperty.Web.csproj" />
+  <Project Path="LostProperty/Demos.LostProperty.Web.Tests/Demos.LostProperty.Web.Tests.csproj" />
   <Project Path="BoxOffice/Demos.BoxOffice/Demos.BoxOffice.csproj" />
   <Project Path="BoxOffice/Demos.BoxOffice.Aws/Demos.BoxOffice.Aws.csproj" />
   <Project Path="BoxOffice/Demos.BoxOffice.Functions/Demos.BoxOffice.Functions.csproj" />

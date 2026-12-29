@@ -1,0 +1,26 @@
+@* A link to a command with details left to supply: a field for each, holding what the link already has, with
+   the missing ones marked. The link's other arguments go along unseen. *@
+@inject Links Links
+<form method="post" action="@Links.AddressOf(Link)" class="fw-stack panel">
+    <AntiforgeryToken />
+    <HiddenFields Arguments="@Arguments.Where(argument => Fields.All(field => field.Name != argument.Key))" />
+    @foreach (var field in Fields)
+    {
+        <label class="@(Missing.Contains(field.Name) ? "missing" : null)">
+            @field.Label
+            <input name="@field.Name" value="@ValueOf(field)" autofocus="@(field == Fields[0])" />
+        </label>
+    }
+    <button class="fw-primary">@Submit</button>
+</form>
+
+@code {
+    [Parameter, EditorRequired] public required Link Link { get; set; }
+    [Parameter, EditorRequired] public required IReadOnlyList<Field> Fields { get; set; }
+    [Parameter, EditorRequired] public required string Submit { get; set; }
+    [Parameter] public IReadOnlyList<string> Missing { get; set; } = [];
+
+    private IReadOnlyList<KeyValuePair<string, string?>> Arguments => Links.ArgumentsOf(Link);
+
+    private string? ValueOf(Field field) => Arguments.Single(argument => argument.Key == field.Name).Value;
+}

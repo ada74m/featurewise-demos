@@ -1,0 +1,10 @@
+@* Any result without a template of its own: its values as they are, and its links to follow. It knows nothing
+   about any feature, so a feature can be used before anyone has designed its page. *@
+@inject JsonSerializerOptions Json
+<h1>@Words.From(Feature)</h1>
+<GenericValue Value="@JsonSerializer.SerializeToNode(Result, Json)" Name="@Feature" />
+
+@code {
+    [Parameter, EditorRequired] public required string Feature { get; set; }
+    [Parameter, EditorRequired] public required object Result { get; set; }
+}

@@ -1,0 +1,44 @@
+@* Every page: the bar, any notice the last request left, and the content. hx-boost makes every anchor and form
+   in it fetch the next page and swap it in, without reloading. Without JavaScript they work as they are. *@
+@inject Personas Personas
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    @* Show error pages too, use no inline styles or eval, which the security policy forbids, and keep no copies of pages. *@
+    <meta name="htmx-config" content='{"responseHandling":[{"code":".*","swap":true}],"includeIndicatorStyles":false,"allowEval":false,"historyCacheSize":0,"refreshOnHistoryMiss":true}' />
+    <link rel="stylesheet" href="/brand.css" />
+    <link rel="stylesheet" href="/office.css" />
+    <link rel="icon" href="/logo.svg" />
+    <script src="/htmx.min.js" defer></script>
+    <HeadOutlet />
+</head>
+<body hx-boost="true">
+    <PageTitle>The lost property office</PageTitle>
+    <header class="office-bar">
+        <a class="office-title" href="@Web.Personas.Home"><img src="/logo.svg" alt="" />The lost property office</a>
+        @if (Caller is not null)
+        {
+            <PersonaButtons />
+            <Button Link="@(new ResetDemo.Args())">Reset this demo</Button>
+        }
+    </header>
+    <main>
+        @if (Notice is not null)
+        {
+            <p class="office-notice" role="status">@Notice</p>
+        }
+        <DynamicComponent Type="@Content" Parameters="@Parameters" />
+    </main>
+</body>
+</html>
+
+@code {
+    [Parameter, EditorRequired] public required Type Content { get; set; }
+    [Parameter, EditorRequired] public required Dictionary<string, object?> Parameters { get; set; }
+    [Parameter] public string? Notice { get; set; }
+    [CascadingParameter] public required HttpContext Http { get; set; }
+
+    private string? Caller => Http.User.Identity is { IsAuthenticated: true } identity ? identity.Name : null;
+}
