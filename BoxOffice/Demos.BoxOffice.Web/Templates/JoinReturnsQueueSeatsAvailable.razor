@@ -1,0 +1,5 @@
+@* Seats have come free meanwhile, so there's nothing to wait for. *@
+@inherits Template<JoinReturnsQueue.Result.SeatsAvailable>
+<h1>There are seats after all</h1>
+<p class="lede">@Seats.Count(Result.SeatsLeft) left, so there's no need to wait.</p>
+<Button Link="@Result.LinkToBuySeats" Primary>Buy seats</Button>

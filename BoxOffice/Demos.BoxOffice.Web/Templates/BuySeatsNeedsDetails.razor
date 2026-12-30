@@ -1,0 +1,8 @@
+@* The theatregoer follows a link with no number of seats, and the feature asks how many. *@
+@inherits Template<BuySeats.Result.NeedsDetails>
+<h1>Buy seats</h1>
+<DetailsForm Link="@Result.LinkToBuySeats" Missing="@Result.Missing" Submit="Buy them" Fields="@Fields" />
+
+@code {
+    private static readonly Field[] Fields = [new(nameof(BuySeats.Args.Seats), "How many seats", Type: "number", Min: 1)];
+}

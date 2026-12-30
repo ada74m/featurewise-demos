@@ -1,11 +1,12 @@
 using System.Net;
+using Demos.Web.Testing;
 
 namespace Demos.LostProperty.Web.Tests;
 
 // The website over HTTP, as a browser reaches it, with no scripts running: every page has to work without them.
 public sealed class WebsiteTests : IDisposable
 {
-    private readonly Visitor _visitor = new();
+    private readonly Visitor<Program> _visitor = new();
 
     public void Dispose() => _visitor.Dispose();
 

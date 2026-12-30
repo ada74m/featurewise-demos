@@ -1,0 +1,8 @@
+@* A part of a page whose forms are answered where they are, not with another page. htmx fetches the page that
+   answers and puts its content here; without htmx, that page is shown as itself. The id names the part. *@
+<div id="@Id" class="in-place" hx-target="this" hx-select="main > *">@ChildContent</div>
+
+@code {
+    [Parameter, EditorRequired] public required string Id { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

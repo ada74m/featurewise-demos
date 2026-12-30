@@ -1,8 +1,0 @@
-@* A link to a query, as somewhere to go. *@
-@inject Links Links
-<a href="@Links.AddressOf(Link)">@ChildContent</a>
-
-@code {
-    [Parameter, EditorRequired] public required Link Link { get; set; }
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-}

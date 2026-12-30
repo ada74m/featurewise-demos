@@ -8,12 +8,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\Demos.LostProperty.Local\Demos.LostProperty.Local.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-        <!-- Featurewise.Hosting, as a package, or from a local checkout when FeaturewiseSource is set; see Directory.Build.props. -->
-        <PackageReference Include="Featurewise.Hosting" Version="$(FeaturewiseVersion)" Condition="'$(FeaturewiseSource)' == ''" />
-        <ProjectReference Include="$(FeaturewiseDirectory)Featurewise.Hosting/Featurewise.Hosting.csproj" Condition="'$(FeaturewiseSource)' != ''" />
+        <ProjectReference Include="..\..\Common\Demos.Common.Web\Demos.Common.Web.csproj" />
     </ItemGroup>
 
     <ItemGroup>
