@@ -26,6 +26,25 @@ public sealed class WebsiteTests : IDisposable
     }
 
     [Fact]
+    public async Task APerformanceWithNoSeatsToBuySaysWhy()
+    {
+        await _visitor.Become("Theatregoer", Performances);
+        Assert.StartsWith("I'm sorry, it's sold out.", ReasonFor("saturday-matinee"));
+
+        await _visitor.Press("Join the returns queue");
+        await _visitor.Open(Performances);
+        Assert.Equal("It's sold out, and you're in the returns queue.", ReasonFor("saturday-matinee"));
+        Assert.Equal(YourTickets, _visitor.Page.QuerySelector("#saturday-matinee a")!.GetAttribute("href"));
+        Assert.Empty(ButtonsFor("saturday-matinee"));
+
+        await _visitor.Press("Box office staff");
+        await Press("friday", "Cancel it");
+        await _visitor.Press("Theatregoer");
+        await _visitor.Open(Performances);
+        Assert.Equal("I'm sorry, it's been cancelled.", ReasonFor("friday"));
+    }
+
+    [Fact]
     public async Task ATheatregoerBuysTheSeatsThatAreLeft()
     {
         await _visitor.Become("Theatregoer", Performances);
@@ -173,6 +192,9 @@ public sealed class WebsiteTests : IDisposable
 
     private IEnumerable<string> ButtonsFor(string performance) =>
         _visitor.Page.QuerySelectorAll($"#{performance} button").Select(element => element.TextContent);
+
+    private string ReasonFor(string performance) =>
+        _visitor.Page.QuerySelector($"#{performance} p")!.TextContent;
 
     private IEnumerable<string> SeatsBought() =>
         _visitor.Page.QuerySelectorAll("tbody tr td:nth-child(2)").Select(cell => cell.TextContent).Order();

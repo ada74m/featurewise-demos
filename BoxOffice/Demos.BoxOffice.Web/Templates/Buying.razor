@@ -1,0 +1,19 @@
+@* A button to buy seats, or why there isn't one and what the caller can do instead. *@
+@inherits Template<Performances.Buying>
+@switch (Result)
+{
+    case Performances.Buying.Available available:
+        <Button Link="@available.LinkToBuySeats" Primary>Buy seats</Button>
+        break;
+    case Performances.Buying.SoldOut soldOut:
+        <p>I'm sorry, it's sold out. Would you like to wait for returns?</p>
+        <Button Link="@soldOut.LinkToJoinReturnsQueue" Primary>Join the returns queue</Button>
+        break;
+    case Performances.Buying.InReturnsQueue waiting:
+        <p>It's sold out, and you're in the returns queue.</p>
+        <Anchor Link="@waiting.LinkToYourTickets">Your tickets</Anchor>
+        break;
+    case Performances.Buying.Cancelled:
+        <p>I'm sorry, it's been cancelled.</p>
+        break;
+}
