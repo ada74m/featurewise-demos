@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.Json;
 using Demos.Testing;
 using Featurewise;
 
@@ -35,16 +36,14 @@ public abstract class BoxOfficeTests : IAsyncDisposable
     }
 
     [SkippableFact]
-    public async Task OnlyPerformancesWithSeatsLeftOfferThemAndASoldOutOneOffersTheReturnsQueue()
+    public async Task APerformanceOffersItsSeatsOrSaysItsSoldOutAndOffersTheReturnsQueue()
     {
         var entries = (await _features.Invoke(new Performances.Args(), Callers.Theatregoer)).Performances;
 
         var matinee = entries.Single(entry => entry.Performance.Id == "saturday-matinee");
-        Assert.Null(matinee.LinkToBuySeats);
-        Assert.Equal(new JoinReturnsQueue.Args("saturday-matinee"), matinee.LinkToJoinReturnsQueue);
+        Assert.Equal(new Performances.Buying.SoldOut(new JoinReturnsQueue.Args("saturday-matinee")), matinee.Buying);
         var friday = entries.Single(entry => entry.Performance.Id == "friday");
-        Assert.Equal(new BuySeats.Args("friday", null), friday.LinkToBuySeats);
-        Assert.Null(friday.LinkToJoinReturnsQueue);
+        Assert.Equal(new Performances.Buying.Available(new BuySeats.Args("friday", null)), friday.Buying);
     }
 
     [SkippableFact]
@@ -69,7 +68,7 @@ public abstract class BoxOfficeTests : IAsyncDisposable
     [SkippableFact]
     public async Task BuyingSeatsAsksHowManyAndHandsTheLinkBackToFillIn()
     {
-        var link = (await Entry("saturday-evening", Callers.Theatregoer)).LinkToBuySeats!;
+        var link = await LinkToBuySeats("saturday-evening", Callers.Theatregoer);
 
         var needs = Assert.IsType<BuySeats.Result.NeedsDetails>(await _features.Invoke(link, Callers.Theatregoer));
 
@@ -80,7 +79,7 @@ public abstract class BoxOfficeTests : IAsyncDisposable
     [SkippableFact]
     public async Task BoughtSeatsAreAmongTheTheatregoersTickets()
     {
-        var link = (await Entry("saturday-evening", Callers.Theatregoer)).LinkToBuySeats!;
+        var link = await LinkToBuySeats("saturday-evening", Callers.Theatregoer);
 
         var bought = Assert.IsType<BuySeats.Result.Bought>(await _features.Invoke(link with { Seats = 3 }, Callers.Theatregoer));
 
@@ -92,22 +91,21 @@ public abstract class BoxOfficeTests : IAsyncDisposable
     [SkippableFact]
     public async Task AskingForMoreSeatsThanAreLeftOffersThoseThatAre()
     {
-        var link = (await Entry("friday", Callers.Theatregoer)).LinkToBuySeats!;
+        var link = await LinkToBuySeats("friday", Callers.Theatregoer);
 
         var result = Assert.IsType<BuySeats.Result.NotEnoughSeats>(await _features.Invoke(link with { Seats = 4 }, Callers.Theatregoer));
 
         Assert.Equal(2, result.SeatsLeft);
         Assert.IsType<BuySeats.Result.Bought>(await _features.Invoke(result.LinkToBuySeatsLeft, Callers.Theatregoer));
         var friday = await Entry("friday", Callers.Theatregoer);
-        Assert.Null(friday.LinkToBuySeats);
-        Assert.NotNull(friday.LinkToJoinReturnsQueue);
+        Assert.IsType<Performances.Buying.SoldOut>(friday.Buying);
     }
 
     [SkippableFact]
     public async Task AStaleLinkToBuyTheLastSeatsOffersTheReturnsQueue()
     {
-        var mine = (await Entry("friday", Callers.Theatregoer)).LinkToBuySeats!;
-        var theirs = (await Entry("friday", Callers.OtherTheatregoer)).LinkToBuySeats!;
+        var mine = await LinkToBuySeats("friday", Callers.Theatregoer);
+        var theirs = await LinkToBuySeats("friday", Callers.OtherTheatregoer);
         await _features.Invoke(theirs with { Seats = 2 }, Callers.OtherTheatregoer);
 
         var result = await _features.Invoke(mine with { Seats = 2 }, Callers.Theatregoer);
@@ -129,11 +127,11 @@ public abstract class BoxOfficeTests : IAsyncDisposable
     [SkippableFact]
     public async Task ATheatregoerWaitingForReturnsIsOfferedSeatsWhenTheHouseSeatsAreReleased()
     {
-        var join = (await Entry("saturday-matinee", Callers.Theatregoer)).LinkToJoinReturnsQueue!;
+        var join = Assert.IsType<Performances.Buying.SoldOut>((await Entry("saturday-matinee", Callers.Theatregoer)).Buying).LinkToJoinReturnsQueue;
         Assert.IsType<JoinReturnsQueue.Result.Joined>(await _features.Invoke(join, Callers.Theatregoer));
         var waiting = Assert.Single((await _features.Invoke(new YourTickets.Args(), Callers.Theatregoer)).ReturnsQueues);
         Assert.Null(waiting.LinkToBuySeats);
-        Assert.Null((await Entry("saturday-matinee", Callers.Theatregoer)).LinkToJoinReturnsQueue);
+        Assert.Equal(new Performances.Buying.InReturnsQueue(new YourTickets.Args()), (await Entry("saturday-matinee", Callers.Theatregoer)).Buying);
 
         var release = (await Entry("saturday-matinee", Callers.Staff)).LinkToReleaseHouseSeats!;
         var released = Assert.IsType<ReleaseHouseSeats.Result.Released>(await _features.Invoke(release, Callers.Staff));
@@ -176,10 +174,10 @@ public abstract class BoxOfficeTests : IAsyncDisposable
     }
 
     [SkippableFact]
-    public async Task ACancelledPerformanceOffersNothingButOtherPerformances()
+    public async Task ACancelledPerformanceSaysSoAndOffersNothingButOtherPerformances()
     {
         var cancel = (await Entry("friday", Callers.Staff)).LinkToCancel!;
-        var stale = (await Entry("friday", Callers.Theatregoer)).LinkToBuySeats!;
+        var stale = await LinkToBuySeats("friday", Callers.Theatregoer);
 
         Assert.IsType<CancelPerformance.Result.Cancelled>(await _features.Invoke(cancel, Callers.Staff));
 
@@ -187,7 +185,7 @@ public abstract class BoxOfficeTests : IAsyncDisposable
         Assert.True(friday.Performance.Cancelled);
         Assert.Equal(new BuySeats.Result.PerformanceCancelled(new Performances.Args()), await _features.Invoke(stale with { Seats = 1 }, Callers.Theatregoer));
         Assert.IsType<CancelPerformance.Result.AlreadyCancelled>(await _features.Invoke(cancel, Callers.Staff));
-        Assert.Null(friday.LinkToBuySeats);
+        Assert.Equal(new Performances.Buying.Cancelled(), friday.Buying);
         Assert.Null(friday.LinkToCancel);
     }
 
@@ -218,6 +216,23 @@ public abstract class BoxOfficeTests : IAsyncDisposable
         Assert.Equal(0, (await Entry("friday", Callers.Theatregoer.In("a"))).Performance.SeatsLeft);
         Assert.Equal(2, (await Entry("friday", Callers.Theatregoer.In("b"))).Performance.SeatsLeft);
     }
+
+    // Clients see the reason, and the links with it, only if they survive being written as JSON.
+    [SkippableFact]
+    public async Task WhySeatsCantBeBoughtIsNamedInTheResultsJson()
+    {
+        await _features.Invoke(new CancelPerformance.Args("friday"), Callers.Staff);
+        var result = await _features.Invoke(new Performances.Args(), Callers.Theatregoer);
+
+        var json = JsonSerializer.SerializeToElement(result, _features.ConfigureJson(new JsonSerializerOptions()));
+
+        var buying = json.GetProperty("Performances").EnumerateArray().Select(entry => entry.GetProperty("Buying")).ToList();
+        Assert.Equal(["Available", "Cancelled", "SoldOut", "Available"], buying.Select(reason => reason.GetProperty("$case").GetString()));
+        Assert.Equal("box-office/JoinReturnsQueue", buying[2].GetProperty("LinkToJoinReturnsQueue").GetProperty("$command").GetString());
+    }
+
+    private async Task<BuySeats.Args> LinkToBuySeats(string performance, ClaimsPrincipal caller) =>
+        Assert.IsType<Performances.Buying.Available>((await Entry(performance, caller)).Buying).LinkToBuySeats;
 
     private async Task<Performances.Entry> Entry(string performance, ClaimsPrincipal caller) =>
         (await _features.Invoke(new Performances.Args(), caller)).Performances.Single(entry => entry.Performance.Id == performance);
