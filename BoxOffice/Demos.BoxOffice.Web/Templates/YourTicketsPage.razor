@@ -1,0 +1,45 @@
+@* The caller's tickets, and the performances they're waiting for returns to. A place in a queue comes with a
+   button as soon as there are seats. *@
+@inherits Template<YourTickets.Result>
+<h1>Your tickets</h1>
+<p class="lede">What you've bought, and what you're waiting for.</p>
+<div class="fw-row actions">
+    <Anchor Link="@Result.LinkToPerformances">Performances</Anchor>
+</div>
+@if (Result.Tickets.Count == 0)
+{
+    <p class="none">You haven't any tickets.</p>
+}
+else
+{
+    <table>
+        <thead><tr><th>Performance</th><th>Seats</th><th>Reference</th></tr></thead>
+        <tbody>
+            @foreach (var (booking, performance) in Result.Tickets)
+            {
+                <tr>
+                    <td>@performance.When@if (performance.Cancelled)
+                        {<span class="category">Cancelled</span>}</td>
+                    <td>@booking.Seats</td>
+                    <td>@booking.Reference</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+@if (Result.ReturnsQueues.Count > 0)
+{
+    <h2 class="next">Waiting for returns</h2>
+    <div class="fw-stack">
+        @foreach (var (performance, buy) in Result.ReturnsQueues)
+        {
+            <section class="panel">
+                <h2>@performance.When</h2>
+                <span class="category">@(performance.Cancelled ? "Cancelled" : buy is null ? "Still sold out" : $"{Seats.Count(performance.SeatsLeft)} left")</span>
+                <InPlace Id="@performance.Id">
+                    <div class="fw-row actions"><Button Link="@buy" Primary>Buy seats</Button></div>
+                </InPlace>
+            </section>
+        }
+    </div>
+}

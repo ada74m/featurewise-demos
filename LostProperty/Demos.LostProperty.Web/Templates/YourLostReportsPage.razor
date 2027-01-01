@@ -1,0 +1,46 @@
+@* The traveller's reports, each with whatever the office has noticed may be theirs. A match they can claim
+   comes with a button; the feature leaves the link out when they can't. *@
+@inherits Template<YourLostReports.Result>
+<h1>Your lost reports</h1>
+<p class="lede">What you've told us you lost, and anything handed in that may be yours.</p>
+<div class="fw-row actions">
+    <Button Link="@Result.LinkToReport" Primary>Report something lost</Button>
+    <Anchor Link="@Result.LinkToUnclaimedItems">Unclaimed items</Anchor>
+</div>
+@if (Result.Reports.Count == 0)
+{
+    <p class="none">You haven't reported anything lost.</p>
+}
+<div class="fw-stack">
+    @foreach (var (report, item, claim) in Result.Reports)
+    {
+        <section class="panel">
+            <h2>@report.Description</h2>
+            <span class="category">@report.Category · reported @Day(report.ReportedAt) · reference @report.Reference</span>
+            @if (item is null)
+            {
+                <p class="none">Nothing like it has been handed in yet.</p>
+            }
+            else if (claim is not null)
+            {
+                <div class="fw-row match">
+                    <p>We may have it: @item.Description, handed in at @item.Station on @Day(item.HandedInAt).</p>
+                    <Button Link="@claim" Primary>Claim it</Button>
+                </div>
+            }
+            else
+            {
+                <p class="none">@WhatBecameOf(item, report)</p>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    private static string WhatBecameOf(FoundItem item, LostReport report) => item.Status switch
+    {
+        ItemStatus.DonatedToCharity => $"{item.Description} went to charity.",
+        _ when item.ClaimedBy == report.Traveller => $"You claimed it: {item.Description}.",
+        _ => $"{item.Description} was claimed by someone else."
+    };
+}

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <RootNamespace>Demos.Web</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+        <Using Include="Microsoft.AspNetCore.Builder" />
+        <Using Include="Microsoft.AspNetCore.Http" />
+        <Using Include="Microsoft.AspNetCore.Routing" />
+        <Using Include="Microsoft.Extensions.DependencyInjection" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Demos.Common\Demos.Common.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- Featurewise.Hosting, as a package, or from a local checkout when FeaturewiseSource is set; see Directory.Build.props. -->
+        <PackageReference Include="Featurewise.Hosting" Version="$(FeaturewiseVersion)" Condition="'$(FeaturewiseSource)' == ''" />
+        <ProjectReference Include="$(FeaturewiseDirectory)Featurewise.Hosting/Featurewise.Hosting.csproj" Condition="'$(FeaturewiseSource)' != ''" />
+    </ItemGroup>
+
+</Project>

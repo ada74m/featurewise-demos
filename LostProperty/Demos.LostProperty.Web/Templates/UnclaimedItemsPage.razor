@@ -1,0 +1,30 @@
+@* Everything waiting to be claimed, as a table. Each station leads to what was found there, and the clerk,
+   and only the clerk, is offered a button to hand something in. *@
+@inherits Template<UnclaimedItems.Result>
+<h1>Unclaimed items</h1>
+<p class="lede">Everything waiting to be claimed, oldest first.</p>
+<div class="fw-row actions">
+    <Button Link="@Result.LinkToHandIn" Primary>Hand in an item</Button>
+    <Anchor Link="@Result.LinkToYourReports">Your lost reports</Anchor>
+    <Anchor Link="@Result.LinkToDonated">Donated to charity</Anchor>
+</div>
+@if (Result.Items.Count == 0)
+{
+    <p class="none">Nothing is waiting to be claimed.</p>
+}
+else
+{
+    <table>
+        <thead><tr><th>What</th><th>Found at</th><th>Handed in</th></tr></thead>
+        <tbody>
+            @foreach (var (item, station) in Result.Items)
+            {
+                <tr>
+                    <td>@item.Description<span class="category">@item.Category</span></td>
+                    <td><Anchor Link="@station">@item.Station</Anchor></td>
+                    <td>@Day(item.HandedInAt)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

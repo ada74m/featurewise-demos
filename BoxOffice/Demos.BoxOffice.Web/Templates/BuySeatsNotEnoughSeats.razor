@@ -1,0 +1,5 @@
+@* A way forward, not a dead end: the seats that are left. *@
+@inherits Template<BuySeats.Result.NotEnoughSeats>
+<h1>Not enough seats</h1>
+<p class="lede">Only @Seats.Count(Result.SeatsLeft) left.</p>
+<Button Link="@Result.LinkToBuySeatsLeft" Primary>Buy @Seats.Count(Result.SeatsLeft)</Button>

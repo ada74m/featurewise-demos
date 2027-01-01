@@ -1,0 +1,12 @@
+@* A way forward, not a dead end: a form to try another reference, and the reports, where the references are. *@
+@inherits Template<ClaimItem.Result.DoesntMatchReport>
+<h1>That reference doesn't match</h1>
+<p class="lede">
+    @Result.Reference isn't the reference of a report this item matches. Your references are
+    on <Anchor Link="@Result.LinkToYourReports">your reports</Anchor>.
+</p>
+<DetailsForm Link="@Result.LinkToClaim" Submit="Claim it" Fields="@Fields" />
+
+@code {
+    private static readonly Field[] Fields = [new(nameof(ClaimItem.Args.Reference), "Your reference")];
+}
