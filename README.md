@@ -24,11 +24,11 @@ The personas are a traveller, who has already reported losing an umbrella, and a
 
 ## The theatre box office (hypermedia idioms)
 
-The service `box-office`, in `BoxOffice/`. A small theatre's box office, selling seats for the four performances of *The Pirates of Penge*. It shows links offered only when they'd work, by the state of things and by who's asking, links that bring the next step to you, and result cases that turn an obstacle into a way forward.
+The service `box-office`, in `BoxOffice/`. A small theatre's box office, selling seats for the four performances of *The Pirates of Penge*. It shows links offered only when they'd work, by the state of things and by who's asking, a reason in place of a link that wouldn't, links that bring the next step to you, and result cases that turn an obstacle into a way forward.
 
 | Feature | Family | What it does |
 |---|---|---|
-| `Performances` | Query | Every performance, each with `LinkToBuySeats` while it has seats, `LinkToJoinReturnsQueue` once it's sold out, and for staff, `LinkToCancel` and `LinkToReleaseHouseSeats` |
+| `Performances` | Query | Every performance, each with a link to buy seats or the reason there isn't one: `Available`, `SoldOut` (with a link to the returns queue), `InReturnsQueue` (with a link to the caller's tickets) or `Cancelled`. Staff also get `LinkToCancel` and `LinkToReleaseHouseSeats` |
 | `YourTickets` | Query | The caller's tickets, and the performances they're waiting for returns to, each with a link to buy seats once there are some |
 | `BuySeats` | Command | `Bought`, `NeedsDetails` (with the link back to complete), `NotEnoughSeats` (with a link to buy those left), `SoldOut` (with a link to the returns queue), `PerformanceCancelled` or `NotFound` |
 | `JoinReturnsQueue` | Command | `Joined`, `AlreadyQueuing`, `SeatsAvailable` (with a link to buy them), `PerformanceCancelled` or `NotFound` |

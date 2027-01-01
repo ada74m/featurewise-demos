@@ -3,8 +3,8 @@ using Featurewise;
 namespace Demos.BoxOffice;
 
 // Every performance of the production, in order, each with only the links that would work for this caller
-// now: buying seats while there are some, joining the returns queue once there aren't, and for staff,
-// cancelling it and releasing its house seats.
+// now. Where there's no link to buy seats, it says why, and what the caller can do instead. Cancelling and
+// releasing house seats are offered to staff alone, and nobody else hears of them.
 public class Performances(IPerformances performances, IReturnsQueue queue, LinkPermissions permissions, Invocation invocation)
     : Query<Performances.Args, Performances.Result>
 {
@@ -14,10 +14,26 @@ public class Performances(IPerformances performances, IReturnsQueue queue, LinkP
 
     public record Entry(
         Performance Performance,
-        BuySeats.Args? LinkToBuySeats,
-        JoinReturnsQueue.Args? LinkToJoinReturnsQueue,
+        Buying Buying,
         CancelPerformance.Args? LinkToCancel,
         ReleaseHouseSeats.Args? LinkToReleaseHouseSeats);
+
+    // A link to buy seats, or the reason there isn't one.
+    public abstract record Buying
+    {
+        private Buying()
+        {
+        }
+
+        public record Available(BuySeats.Args LinkToBuySeats) : Buying;
+
+        public record SoldOut(JoinReturnsQueue.Args LinkToJoinReturnsQueue) : Buying;
+
+        // Sold out, and the caller is already waiting for returns.
+        public record InReturnsQueue(YourTickets.Args LinkToYourTickets) : Buying;
+
+        public record Cancelled : Buying;
+    }
 
     public override async Task<Result> Invoke(Args args, CancellationToken cancellationToken)
     {
@@ -35,12 +51,22 @@ public class Performances(IPerformances performances, IReturnsQueue queue, LinkP
             var release = new ReleaseHouseSeats.Args(performance.Id);
             entries.Add(new Entry(
                 performance,
-                on && performance.SeatsLeft > 0 ? new BuySeats.Args(performance.Id, null) : null,
-                on && performance.SeatsLeft == 0 && !waiting.Contains(performance.Id) ? new JoinReturnsQueue.Args(performance.Id) : null,
+                BuyingOf(performance, waiting.Contains(performance.Id)),
                 on && await permissions.MayInvoke(cancel) ? cancel : null,
                 on && performance.HouseSeats > 0 && await permissions.MayInvoke(release) ? release : null));
         }
 
         return new Result(entries, new YourTickets.Args());
+    }
+
+    private static Buying BuyingOf(Performance performance, bool waiting)
+    {
+        if (performance.Cancelled)
+            return new Buying.Cancelled();
+        if (performance.SeatsLeft > 0)
+            return new Buying.Available(new BuySeats.Args(performance.Id, null));
+        if (waiting)
+            return new Buying.InReturnsQueue(new YourTickets.Args());
+        return new Buying.SoldOut(new JoinReturnsQueue.Args(performance.Id));
     }
 }

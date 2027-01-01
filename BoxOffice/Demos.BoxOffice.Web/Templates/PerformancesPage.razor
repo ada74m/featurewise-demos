@@ -1,4 +1,4 @@
-@* Every performance, each with a button for what the caller can do about it now. The buttons are answered in
+@* Every performance, each with what the caller can do about it now. The buttons are answered in
    place, so a form to buy seats opens in its own performance. *@
 @inherits Template<Performances.Result>
 <h1>@Result.Performances[0].Performance.Title</h1>
@@ -7,15 +7,17 @@
     <Anchor Link="@Result.LinkToYourTickets">Your tickets</Anchor>
 </div>
 <div class="fw-stack">
-    @foreach (var (performance, buy, queue, cancel, release) in Result.Performances)
+    @foreach (var (performance, buying, cancel, release) in Result.Performances)
     {
         <section class="panel">
             <h2>@performance.When</h2>
-            <span class="category">@Availability(performance)</span>
+            @if (buying is Performances.Buying.Available)
+            {
+                <span class="category">@Seats.Count(performance.SeatsLeft) left</span>
+            }
             <InPlace Id="@performance.Id">
                 <div class="fw-row actions">
-                    <Button Link="@buy" Primary>Buy seats</Button>
-                    <Button Link="@queue" Primary>Join the returns queue</Button>
+                    <Buying Result="@buying" />
                     <Button Link="@release">Release the house seats</Button>
                     <Button Link="@cancel" Confirm="@($"Cancel {performance.When}? This can't be undone.")">Cancel it</Button>
                 </div>
@@ -23,12 +25,3 @@
         </section>
     }
 </div>
-
-@code {
-    private static string Availability(Performance performance) => performance switch
-    {
-        { Cancelled: true } => "Cancelled",
-        { SeatsLeft: 0 } => "Sold out",
-        _ => $"{Seats.Count(performance.SeatsLeft)} left"
-    };
-}

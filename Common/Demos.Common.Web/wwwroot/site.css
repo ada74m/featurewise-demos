@@ -40,6 +40,7 @@ th { color: var(--fw-muted); font-weight: 500; font-size: var(--fw-size-small); 
 .category { display: block; color: var(--fw-muted); font-size: var(--fw-size-small); }
 .actions { margin: var(--fw-space-4) 0; }
 .actions > form { margin-right: auto; }
+.actions > p { margin: 0; }
 .panel { background: var(--fw-surface); border: 1px solid var(--fw-border); border-radius: var(--fw-radius);
          padding: var(--fw-space-3) var(--fw-space-4); }
 form.panel { max-width: 28rem; padding: var(--fw-space-4); }
