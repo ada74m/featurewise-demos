@@ -1,0 +1,22 @@
+@* The form that posts a link to a command: its arguments, those the visitor isn't asked for unseen, and
+   whatever is inside it. It carries a key, so sending it twice does the work once (see SentForms), and htmx
+   won't send it again while it waits for the answer. *@
+@inject Links Links
+<form method="post" action="@Links.AddressOf(Link)" class="@Class" hx-sync="this:drop" hx-disabled-elt="find button" hx-confirm="@Confirm">
+    <AntiforgeryToken />
+    <input type="hidden" name="@SentForms.KeyField" value="@Guid.NewGuid()" />
+    @foreach (var (name, value) in Links.ArgumentsOf(Link).Where(argument => argument.Value is not null && !Asked.Contains(argument.Key)))
+    {
+        <input type="hidden" name="@name" value="@value" />
+    }
+    @ChildContent
+</form>
+
+@code {
+    [Parameter, EditorRequired] public required JsonObject Link { get; set; }
+    [Parameter] public IEnumerable<string> Asked { get; set; } = [];
+    [Parameter] public string? Class { get; set; }
+    // A question to ask before sending it. Only htmx asks it.
+    [Parameter] public string? Confirm { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

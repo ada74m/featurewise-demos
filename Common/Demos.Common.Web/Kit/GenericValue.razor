@@ -1,0 +1,58 @@
+@* One value of a result: a link as an anchor or a form, an object by its properties, a list by its members. *@
+@inject Links Links
+@switch (Value)
+{
+    case null:
+        <span class="none">none</span>
+        break;
+    case JsonObject link when Links.NameIn(link) is { } named:
+        var address = Links.AddressOf(link);
+        if (address is null)
+        {
+            <span class="none">@Words.From(named.Feature)</span>
+        }
+        else if (named.Family == FeatureFamily.Query)
+        {
+            <a href="@address">@Words.FromLink(Name)</a>
+        }
+        else
+        {
+            var asked = Links.ArgumentsOf(link).Where(argument => argument.Key != nameof(Link.CausedBy)).ToList();
+            <LinkForm Link="@link" Asked="@asked.Select(argument => argument.Key)" Class="fw-stack panel">
+                @foreach (var (name, value) in asked)
+                {
+                    <label>@Words.From(name)<input name="@name" value="@value" /></label>
+                }
+                <button>@Words.FromLink(Name)</button>
+            </LinkForm>
+        }
+        break;
+    case JsonObject properties:
+        <dl class="generic">
+            @foreach (var (name, value) in properties)
+            {
+                <dt>@Words.From(name)</dt>
+                <dd><GenericValue Value="@value" Name="@name" /></dd>
+            }
+        </dl>
+        break;
+    case JsonArray { Count: 0 }:
+        <span class="none">none</span>
+        break;
+    case JsonArray members:
+        <ul class="generic">
+            @foreach (var member in members)
+            {
+                <li><GenericValue Value="@member" Name="@Name" /></li>
+            }
+        </ul>
+        break;
+    default:
+        @Value.ToString()
+        break;
+}
+
+@code {
+    [Parameter, EditorRequired] public required JsonNode? Value { get; set; }
+    [Parameter, EditorRequired] public required string Name { get; set; }
+}

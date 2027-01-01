@@ -1,0 +1,16 @@
+@* A link to a command, as something to do: a form with nothing to fill in. Without a link, there's no button. *@
+@inject Links Links
+@if (Link is not null)
+{
+    <LinkForm Link="@Links.ToJson(Link)" Confirm="@Confirm">
+        <button class="@(Primary ? "fw-primary" : null)">@ChildContent</button>
+    </LinkForm>
+}
+
+@code {
+    [Parameter, EditorRequired] public required Link? Link { get; set; }
+    [Parameter] public bool Primary { get; set; }
+    // A question to ask first, for something that can't be undone.
+    [Parameter] public string? Confirm { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

@@ -1,0 +1,14 @@
+@* The clerk follows a link with nothing filled in, and the feature asks for what's missing. *@
+@inherits Template<HandInItem.Result.NeedsDetails>
+<h1>Hand in an item</h1>
+<p class="lede">Say what was found, and at which station.</p>
+<DetailsForm Link="@Result.LinkToHandIn" Missing="@Result.Missing" Submit="Hand it in" Fields="@Fields" />
+
+@code {
+    private static readonly Field[] Fields =
+    [
+        new(nameof(HandInItem.Args.Category), "What kind of thing, such as Umbrella"),
+        new(nameof(HandInItem.Args.Description), "Description"),
+        new(nameof(HandInItem.Args.Station), "Found at")
+    ];
+}

@@ -1,0 +1,25 @@
+@inject Website Website
+@* What a visitor sees instead of a result. *@
+<h1>@Title</h1>
+<p class="lede">@Detail</p>
+<p><a href="@Website.Home">@Website.Title</a></p>
+
+@code {
+    [Parameter, EditorRequired] public required int Status { get; set; }
+
+    private string Title => Status switch
+    {
+        400 => "That didn't make sense",
+        403 => "You can't do that",
+        404 or 405 => "There's nothing here",
+        _ => "Something went wrong"
+    };
+
+    private string Detail => Status switch
+    {
+        400 => "The page you came from may be out of date. Go back to it, reload it and try again.",
+        403 => "It's not something you're allowed to do. Someone else may be.",
+        404 or 405 => "No page has that address.",
+        _ => "It's our fault, not yours. Try again in a moment."
+    };
+}

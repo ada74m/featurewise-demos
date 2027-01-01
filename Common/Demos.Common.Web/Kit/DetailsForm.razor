@@ -1,0 +1,22 @@
+@* A link to a command with details left to supply: a field for each, holding what the link already has, with
+   the missing ones marked. *@
+@inject Links Links
+<LinkForm Link="@Json" Asked="@Fields.Select(field => field.Name)" Class="fw-stack panel">
+    @foreach (var field in Fields)
+    {
+        <label class="@(Missing.Contains(field.Name) ? "missing" : null)">
+            @field.Label
+            <input name="@field.Name" type="@field.Type" min="@field.Min" value="@Json[field.Name]" autofocus="@(field == Fields[0])" />
+        </label>
+    }
+    <button class="fw-primary">@Submit</button>
+</LinkForm>
+
+@code {
+    [Parameter, EditorRequired] public required Link Link { get; set; }
+    [Parameter, EditorRequired] public required IReadOnlyList<Field> Fields { get; set; }
+    [Parameter, EditorRequired] public required string Submit { get; set; }
+    [Parameter] public IReadOnlyList<string> Missing { get; set; } = [];
+
+    private JsonObject Json => Links.ToJson(Link);
+}

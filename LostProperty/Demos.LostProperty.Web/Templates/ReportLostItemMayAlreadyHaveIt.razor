@@ -1,0 +1,11 @@
+@* The office already has something like it, so the traveller is offered the claim straight away. *@
+@inherits Template<ReportLostItem.Result.MayAlreadyHaveIt>
+<h1>We may already have it</h1>
+<div class="notice">
+    <p>Your reference is @Result.Report.Reference.</p>
+    <p>@Result.Item.Description was handed in at @Result.Item.Station on @Day(Result.Item.HandedInAt).</p>
+</div>
+<div class="fw-row actions">
+    <Button Link="@Result.LinkToClaim" Primary>Claim it</Button>
+    <Anchor Link="@Result.LinkToYourReports">Not mine: see your reports</Anchor>
+</div>
